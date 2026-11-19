@@ -1,0 +1,11 @@
+body { font-family: system-ui, sans-serif; margin: 2rem; background: #f5f5f5; }
+h1 { color: #222; }
+.task-form { display: flex; flex-direction: column; gap: .5rem; max-width: 400px; margin-bottom: 2rem; }
+.task-form input, .task-form textarea { padding: .5rem; border: 1px solid #ccc; border-radius: 4px; }
+.task-form button, .danger { padding: .5rem 1rem; border: none; border-radius: 4px; cursor: pointer; }
+.task-form button { background: #2563eb; color: #fff; }
+.danger { background: #dc2626; color: #fff; }
+.task-table { width: 100%; border-collapse: collapse; background: #fff; }
+.task-table th, .task-table td { padding: .5rem; border: 1px solid #ddd; text-align: left; }
+.error { color: red; }
+.empty { color: #666; }
