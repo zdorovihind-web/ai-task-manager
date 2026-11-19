@@ -1,0 +1,13 @@
+node_modules/
+dist/
+.env
+*.csv
+tasks_*.csv
+venv/
+__pycache__/
+*.pyc
+.vscode/
+.idea/
+.DS_Store
+/SQL/data/
+*.exe
