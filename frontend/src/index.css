@@ -9,3 +9,15 @@ h1 { color: #222; }
 .task-table th, .task-table td { padding: .5rem; border: 1px solid #ddd; text-align: left; }
 .error { color: red; }
 .empty { color: #666; }
+
+.csv-download { margin-bottom: 1rem; }
+.download-btn {
+  padding: .5rem 1rem;
+  border: none;
+  border-radius: 4px;
+  background: #2563eb;
+  color: #fff;
+  cursor: pointer;
+}
+.download-btn:hover { background: #2563eb; }
+.download-btn:disabled { background: #9ca3af; cursor: default; }

@@ -1,7 +1,7 @@
 import argparse
-import csv
 import os
 import sys
+import tempfile
 from datetime import datetime
 
 import psycopg2
@@ -10,9 +10,18 @@ from dotenv import load_dotenv
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 load_dotenv(os.path.join(BASE_DIR, "..", "backend", ".env"))
 
+COPY_SQL = (
+    "COPY ("
+    "SELECT id, title, description, status, "
+    "to_char(created_at, 'YYYY-MM-DD HH24:MI:SS') AS created_at "
+    "FROM tasks ORDER BY id"
+    ") TO STDOUT WITH (FORMAT csv, HEADER true)"
+)
+
 
 def export_tasks(output_path: str) -> None:
     conn = None
+    tmp_path = None
     try:
         conn = psycopg2.connect(
             host=os.getenv("DB_HOST", "localhost"),
@@ -21,24 +30,25 @@ def export_tasks(output_path: str) -> None:
             password=os.getenv("DB_PASSWORD"),
             dbname=os.getenv("DB_NAME"),
         )
-        with conn.cursor() as cur:
-            cur.execute(
-                "SELECT id, title, description, status, created_at "
-                "FROM tasks ORDER BY id"
-            )
-            rows = cur.fetchall()
+        output_dir = os.path.dirname(os.path.abspath(output_path))
+        tmp_fd, tmp_path = tempfile.mkstemp(dir=output_dir, suffix=".part")
 
-        with open(output_path, "w", newline="", encoding="utf-8") as f:
-            writer = csv.writer(f)
-            writer.writerow(["id", "title", "description", "status", "created_at"])
-            writer.writerows(rows)
+        with os.fdopen(tmp_fd, "w", newline="", encoding="utf-8") as f:
+            with conn.cursor() as cur:
+                cur.execute("SELECT count(*) FROM tasks")
+                total = cur.fetchone()[0]
+                cur.copy_expert(COPY_SQL, f)
 
-        print(f"Экспортировано {len(rows)} задач: {output_path}")
+        os.replace(tmp_path, output_path)  
+        tmp_path = None
+        print(f"Экспортировано {total} задач: {output_path}")
 
-    except psycopg2.Error as e:
-        print(f"Ошибка БД: {e}", file=sys.stderr)
+    except (psycopg2.Error, OSError) as e:
+        print(f"Ошибка: {e}", file=sys.stderr)
         sys.exit(1)
     finally:
+        if tmp_path and os.path.exists(tmp_path):
+            os.remove(tmp_path)
         if conn:
             conn.close()
 
